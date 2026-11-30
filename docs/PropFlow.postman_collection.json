@@ -1,0 +1,655 @@
+{
+  "info": {
+    "name": "PropFlow CRM",
+    "description": "Set collection credentials and record IDs for your local environment. Use ISO-8601 UTC timestamps, with scheduledAt in the future and occurredAt in the past.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "staffPassword",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "leadId",
+      "value": "1"
+    },
+    {
+      "key": "customerId",
+      "value": "1"
+    },
+    {
+      "key": "userId",
+      "value": "2"
+    },
+    {
+      "key": "propertyId",
+      "value": "1"
+    },
+    {
+      "key": "statusId",
+      "value": "2"
+    },
+    {
+      "key": "visitId",
+      "value": "1"
+    },
+    {
+      "key": "followId",
+      "value": "1"
+    },
+    {
+      "key": "notificationId",
+      "value": "1"
+    },
+    {
+      "key": "scheduledAt",
+      "value": ""
+    },
+    {
+      "key": "occurredAt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "POST auth/login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET auth/me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        },
+        {
+          "name": "POST auth/logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administration",
+      "item": [
+        {
+          "name": "GET users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users"
+          }
+        },
+        {
+          "name": "POST users",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sales agent\",\n  \"email\": \"agent@example.test\",\n  \"password\": \"{{staffPassword}}\",\n  \"role\": \"AGENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET users/{{userId}}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}"
+          }
+        },
+        {
+          "name": "PATCH users/{{userId}}/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET lead-statuses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/lead-statuses"
+          }
+        },
+        {
+          "name": "POST lead-statuses",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/lead-statuses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Awaiting documents\",\n  \"sortOrder\": 45\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PATCH lead-statuses/{{statusId}}/active",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/lead-statuses/{{statusId}}/active",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET audit-logs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/audit-logs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers and leads",
+      "item": [
+        {
+          "name": "GET customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/customers"
+          }
+        },
+        {
+          "name": "POST customers",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Example Customer\",\n  \"phone\": \"9876543210\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET customers/{{customerId}}/related",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/customers/{{customerId}}/related"
+          }
+        },
+        {
+          "name": "GET leads",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/leads"
+          }
+        },
+        {
+          "name": "POST leads",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/leads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"source\": \"Referral\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PATCH leads/{{leadId}}/assign",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/assign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentId\": {{userId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PATCH leads/{{leadId}}/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statusId\": {{statusId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET leads/{{leadId}}/related",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/related"
+          }
+        },
+        {
+          "name": "GET leads/{{leadId}}/activities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/activities"
+          }
+        },
+        {
+          "name": "POST leads/{{leadId}}/communications",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/communications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Phone call\",\n  \"description\": \"Discussed preferences\",\n  \"occurredAt\": \"{{occurredAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET leads/{{leadId}}/communications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/communications"
+          }
+        },
+        {
+          "name": "POST leads/{{leadId}}/properties",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/properties",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": {{propertyId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Properties and activities",
+      "item": [
+        {
+          "name": "GET properties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/properties"
+          }
+        },
+        {
+          "name": "POST properties",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/properties",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example apartment\",\n  \"type\": \"Apartment\",\n  \"location\": \"Pune\",\n  \"price\": 2500000,\n  \"area\": 950,\n  \"availability\": \"Available\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET follow-ups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/follow-ups"
+          }
+        },
+        {
+          "name": "POST follow-ups",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/follow-ups",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadId\": {{leadId}},\n  \"scheduledAt\": \"{{scheduledAt}}\",\n  \"type\": \"Phone call\",\n  \"priority\": \"Normal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PATCH follow-ups/{{followId}}/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/follow-ups/{{followId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET site-visits",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/site-visits"
+          }
+        },
+        {
+          "name": "POST site-visits",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/site-visits",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadId\": {{leadId}},\n  \"propertyId\": {{propertyId}},\n  \"scheduledAt\": \"{{scheduledAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PATCH site-visits/{{visitId}}/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/site-visits/{{visitId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Completed\",\n  \"feedback\": \"Interested\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard and reports",
+      "item": [
+        {
+          "name": "GET dashboard/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/dashboard/summary"
+          }
+        },
+        {
+          "name": "GET notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/notifications"
+          }
+        },
+        {
+          "name": "PATCH notifications/{{notificationId}}/read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read"
+          }
+        },
+        {
+          "name": "PATCH notifications/read-all",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/notifications/read-all"
+          }
+        },
+        {
+          "name": "GET options",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/options"
+          }
+        },
+        {
+          "name": "GET reports/leads",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/leads"
+          }
+        },
+        {
+          "name": "GET reports/agents",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/agents"
+          }
+        },
+        {
+          "name": "GET reports/conversions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/conversions"
+          }
+        },
+        {
+          "name": "GET reports/follow-ups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/follow-ups"
+          }
+        },
+        {
+          "name": "GET reports/site-visits",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/site-visits"
+          }
+        },
+        {
+          "name": "GET reports/properties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/properties"
+          }
+        }
+      ]
+    }
+  ]
+}

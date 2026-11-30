@@ -1,0 +1,14 @@
+**
+!frontend/
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/crm.html
+!frontend/app/
+!frontend/app/**
+!frontend/assets/
+!frontend/assets/**
+!backend/
+!backend/pom.xml
+!backend/src/
+!backend/src/**

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" ng-csp="no-unsafe-eval;no-inline-style" ng-app="propflow">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PropFlow CRM</title><link rel="stylesheet" href="assets/style.css"></head>
+<body ng-cloak ng-controller="Workspace">
+<main class="login" ng-if="!user">
+  <div ng-if="restoring" class="login-form" role="status">Checking your session…</div>
+  <form ng-if="!restoring" ng-submit="login()" class="login-form">
+    <a class="brand brand-link" href="/"><span aria-hidden="true">↗</span> PropFlow</a>
+    <h1>Sign in to PropFlow</h1><p>Access your real estate sales workspace.</p>
+    <label>Work email<input type="email" ng-model="credentials.email" autocomplete="username" required></label>
+    <label>Password<input type="password" ng-model="credentials.password" autocomplete="current-password" required></label>
+    <p role="alert" ng-if="signInError">{{signInError}}</p><button class="primary" ng-disabled="busy">{{busy ? 'Signing in…' : 'Sign in'}}</button>
+    <a href="/">Back to PropFlow home</a>
+  </form>
+</main>
+<div class="workspace" ng-if="user">
+  <aside ng-class="{open:drawer}"><div class="brand"><span>↗</span> PropFlow</div>
+    <nav aria-label="Workspace"><a ng-repeat="item in navigation" ng-if="allowed(item)" ng-href="#!/{{item.key}}" ng-class="{active: page.key === item.key}" ng-attr-aria-current="{{page.key === item.key ? 'page' : undefined}}" ng-click="closeDrawer()">{{item.name}}</a></nav>
+  </aside>
+  <div class="content">
+    <header><button class="menu" ng-click="toggleDrawer()" aria-label="Toggle navigation" ng-attr-aria-expanded="{{drawer}}">☰</button><span>{{page.name}}</span><div class="account"><a href="#!/notifications">Notifications <strong ng-if="unread">{{unread}}</strong></a><span>{{user.fullName}} <small>{{user.role.replace('_',' ')}}</small></span><button ng-click="logout()" ng-disabled="signingOut">{{signingOut ? 'Signing out…' : 'Sign out'}}</button></div></header>
+    <main id="main">
+      <div class="heading"><div><h1>{{page.name}}</h1><p>{{page.description}}</p></div><div><button ng-if="page.key==='notifications' && unread" ng-click="markAll()">Mark all as read</button><button class="primary" ng-if="canCreate()" ng-disabled="optionsLoading || optionsError" ng-click="edit()">+ {{page.action}}</button></div></div>
+      <p class="feedback" role="status" ng-if="notice">{{notice}}</p><div class="feedback" ng-if="error"><p role="alert">{{error}}</p><button ng-if="loadFailed" ng-click="retry()">Retry</button></div>
+      <div class="feedback" ng-if="optionsError"><p role="alert">Some form choices are unavailable. {{optionsError}}</p><button ng-click="retryOptions()">Reload form choices</button></div>
+      <p class="feedback" ng-if="loading" role="status">Loading {{page.name.toLowerCase()}}…</p>
+      <section class="metrics" ng-if="page.key==='dashboard'"><article ng-repeat="metric in metrics"><span>{{metric.label}}</span><strong>{{metric.value}}</strong></article></section>
+      <div class="dashboard-panels" ng-if="page.key==='dashboard' && !loading && !error">
+        <section class="panel"><h2>Lead status distribution</h2><p ng-if="!chart.length" class="empty">No leads to chart.</p>
+          <div class="bar-row" ng-repeat="item in chart"><span>{{item.label}}</span><meter min="0" ng-attr-max="{{chartMax}}" ng-attr-value="{{item.total}}" aria-label="{{item.label}}"></meter><strong>{{item.total}}</strong></div>
+        </section>
+        <section class="panel" ng-if="user.role!=='AGENT'"><h2>Agent performance</h2><p ng-if="!performance.length" class="empty">No lead activity to report.</p>
+          <div class="agent-row" ng-repeat="agent in performance"><span>{{agent.agentName}}</span><span>{{agent.converted}} / {{agent.total}} converted</span></div>
+        </section>
+      </div>
+      <section ng-if="page.filters || page.reports" class="filters" aria-label="Filters">
+        <input ng-if="page.filters" type="search" aria-label="Search records" placeholder="Search records" ng-model="query.search" ng-change="search()" ng-model-options="{debounce:250}">
+        <select aria-label="Lead status" ng-if="page.key==='leads' || page.reports" ng-model="query.statusId" ng-options="status.id as status.name for status in options.leadStatuses" ng-change="search()"><option value="">All lead statuses</option></select>
+        <select aria-label="Source" ng-if="page.key==='leads' || page.reports" ng-model="query.source" ng-options="source for source in sources" ng-change="search()"><option value="">All sources</option></select>
+        <select aria-label="Sales agent" ng-if="(page.key==='leads' || page.reports) && user.role!=='AGENT'" ng-model="query.agentId" ng-options="agent.id as agent.name for agent in options.agents" ng-change="search()"><option value="">All agents</option></select>
+        <select aria-label="Property type" ng-if="page.key==='properties'" ng-model="query.type" ng-options="item.id as item.name for item in options.propertyTypes" ng-change="search()"><option value="">All property types</option></select>
+        <select aria-label="Availability" ng-if="page.key==='properties'" ng-model="query.availability" ng-options="item.id as item.name for item in options.availability" ng-change="search()"><option value="">All availability</option></select>
+        <select aria-label="Report" ng-if="page.reports" ng-model="query.report" ng-options="report.key as report.name for report in reports" ng-change="search()"></select>
+        <label ng-if="page.reports || page.key==='leads'">From<input type="date" ng-model="query.from" ng-change="search()"></label><label ng-if="page.reports || page.key==='leads'">To<input type="date" ng-model="query.to" ng-change="search()"></label>
+      </section>
+      <section class="panel report-chart" ng-if="page.reports && chart.length && !loading && !error"><h2>Report distribution</h2>
+        <div class="bar-row" ng-repeat="item in chart"><span>{{item.category ? item.category + ' · ' : ''}}{{item.label}}</span><meter min="0" ng-attr-max="{{chartMax}}" ng-attr-value="{{item.total}}" aria-label="{{item.label}}"></meter><strong>{{item.total}}</strong></div>
+      </section>
+      <section ng-if="columns.length && !loading && !error" class="records">
+        <h2 ng-if="page.key==='dashboard'">Recent activity</h2>
+        <div class="table-wrap" tabindex="0"><table><thead><tr><th ng-repeat="col in columns" scope="col">{{col.label}}</th><th ng-if="page.action || page.key==='notifications'" scope="col">Actions</th></tr></thead>
+        <tbody><tr ng-repeat="row in rows track by $index"><td ng-repeat="col in columns">{{display(row[col.key])}}</td><td ng-if="page.action || page.key==='notifications'"><button class="compact" ng-if="page.action" ng-disabled="detailRequest" ng-click="details(row)">{{detailRequest.id === row.id ? 'Opening…' : 'View'}}</button><button class="compact" ng-if="page.key==='notifications' && !row.readAt" ng-click="markRead(row)">Mark as read</button></td></tr></tbody></table></div>
+        <p class="empty" ng-if="!rows.length">No records found.</p>
+        <footer ng-if="total > 20"><button ng-disabled="query.page===0" ng-click="paginate(-1)">Previous</button><span>Page {{query.page + 1}} of {{pageCount()}}</span><button ng-disabled="query.page+1>=pageCount()" ng-click="paginate(1)">Next</button></footer>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog id="record-dialog" aria-labelledby="dialog-title" ng-if="modal">
+  <form ng-submit="save()">
+    <div class="dialog-heading"><h2 id="dialog-title">{{modal.title}}</h2><button type="button" ng-click="dismiss()" ng-disabled="busy" aria-label="Close">×</button></div>
+    <p role="alert" ng-if="modal.error">{{modal.error}}</p>
+    <div ng-if="modal.readonly"><p ng-if="modal.loadingRelated" role="status">Loading related records…</p><dl><div ng-repeat="field in page.fields" ng-if="field.key!=='password'"><dt>{{field.label}}</dt><dd>{{valueFor(modal.record, field)}}</dd></div></dl>
+      <section ng-repeat="section in modal.related"><h3>{{section.title}}</h3><p ng-if="!section.rows.length">No records.</p><ul><li ng-repeat="entry in section.rows track by $index">{{entry.description || entry.fullName || entry.customerName || entry.propertyName || entry.name || entry.title || entry.status}} <span ng-if="entry.outcome"> — {{entry.outcome}}</span> <small>{{display(entry.occurredAt || entry.scheduledAt || entry.createdAt)}}</small></li></ul></section>
+    </div>
+    <div class="form-grid" ng-if="!modal.readonly">
+      <label ng-repeat="field in modal.fields">{{field.label}}
+        <select ng-if="field.options" ng-model="modal.record[field.key]" ng-options="option.id as option.name for option in options[field.options]" ng-required="field.required"><option value="">Select {{field.label.toLowerCase()}}</option></select>
+        <textarea ng-if="field.type==='textarea'" maxlength="1000" ng-model="modal.record[field.key]" ng-required="field.required"></textarea>
+        <input ng-if="!field.options && field.type!=='textarea'" type="{{field.type || 'text'}}" ng-model="modal.record[field.key]" ng-required="field.required" ng-minlength="field.minLength" ng-maxlength="field.maxLength" min="{{field.min}}" step="any">
+      </label>
+    </div>
+    <div class="dialog-actions" ng-if="modal.readonly"><button type="button" ng-if="canEdit()" ng-click="edit(modal.record)">Edit</button><button type="button" ng-repeat="operation in operations()" ng-click="operate(operation, modal.record)">{{operation.label}}</button><button type="button" ng-if="canDelete()" ng-click="remove(modal.record)">Delete</button></div>
+    <div class="dialog-actions" ng-if="!modal.readonly"><button type="button" ng-click="dismiss()" ng-disabled="busy">Cancel</button><button class="primary" ng-disabled="busy">{{busy ? 'Saving…' : 'Save'}}</button></div>
+  </form>
+</dialog>
+<script src="vendor/angular.min.js"></script><script src="vendor/angular-route.min.js"></script><script src="app/config.js"></script><script src="app/app.js"></script>
+<div ng-view hidden></div></body></html>

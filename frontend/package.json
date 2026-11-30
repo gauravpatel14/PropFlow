@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"vendor":"mkdir -p vendor && cp node_modules/angular/angular.min.js node_modules/angular-route/angular-route.min.js vendor/"},"dependencies":{"angular":"1.8.3","angular-route":"1.8.3"}}
