@@ -2,6 +2,16 @@
 
 PropFlow is a staff CRM for real estate enquiries, customer records, follow-ups, properties and site visits. It uses AngularJS 1.8.3, Java 21, Spring Boot, Spring JDBC and MySQL. Spring Boot serves the AngularJS files from the same origin as the REST API.
 
+## Live demo
+
+Open the [PropFlow frontend](https://propflow-azure-two.vercel.app/), select **Open CRM**, and sign in with the test administrator account.
+
+| Email | Password |
+| --- | --- |
+| `admin34@gmail.com` | `Gvp@kgp2156` |
+
+To try the main workflow, create a sample customer, add a lead for that customer, and update the lead status. Use fictional data in this shared demo.
+
 ## Run locally
 
 Install Java 21 or later, Maven, Node.js with npm, and MySQL 8.4 or later. Create a dedicated database and application user in MySQL:
