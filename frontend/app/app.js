@@ -8,7 +8,7 @@
     const request = (method, path, data, params) => {
       const requestToken = token;
       return $http({
-        method,url:api+path,data,params,timeout:15000,
+        method,url:api+path,data,params,timeout:path.startsWith('auth/') ? 90000 : 15000,
         headers:requestToken ? {Authorization:'Bearer '+requestToken} : {}
       }).then(response => response.data).catch(error => {
         if (error.status === 401 && requestToken && requestToken === token && path !== 'auth/login') {
@@ -18,7 +18,7 @@
         throw error;
       });
     };
-    const errorText = error => error.status <= 0 ? 'The server could not be reached. Check your connection and try again.' :
+    const errorText = error => error.xhrStatus === 'timeout' ? 'The server is taking longer to respond. Please try again in a moment.' : error.status <= 0 ? 'The server could not be reached. Check your connection and try again.' :
       error.data?.message || error.data?.detail || 'Unable to complete the request. Try again.';
     const queryDate = date => date ? [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-') : undefined;
     const title = key => key.replace(/([A-Z])/g,' $1').replace(/^./, letter => letter.toUpperCase());
